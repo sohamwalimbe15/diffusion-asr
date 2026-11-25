@@ -1,0 +1,15 @@
+{
+  "model": {
+    "vocab": 512,
+    "d": 384,
+    "layers": 6,
+    "heads": 6,
+    "ff": 1536,
+    "L": 128,
+    "d_audio": 512,
+    "drop": 0.1
+  },
+  "L": 128,
+  "whisper": "openai/whisper-base",
+  "default_steps": 32
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion ASR</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1>Diffusion ASR</h1>
+        <p>Speech recognition by unmasking: watch a transcript emerge out of order.</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="test" class="active">Test set</button>
+      <button role="tab" data-tab="upload">Your audio</button>
+      <button role="tab" data-tab="results">Results</button>
+    </nav>
+  </header>
+
+  <!-- TEST SET -->
+  <section id="tab-test" class="tab active">
+    <div class="split">
+      <aside class="card list-card">
+        <div class="card-head">
+          <h2>Clips</h2>
+          <div class="chips" id="set-filter">
+            <button class="chip active" data-f="all">All</button>
+            <button class="chip" data-f="test-clean">clean</button>
+            <button class="chip" data-f="test-other">other</button>
+          </div>
+        </div>
+        <ul id="sample-list" class="sample-list"></ul>
+      </aside>
+      <div class="work" id="work-test"></div>
+    </div>
+  </section>
+
+  <!-- YOUR AUDIO -->
+  <section id="tab-upload" class="tab">
+    <div class="work single" id="work-upload"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="tab-results" class="tab">
+    <div class="single">
+      <div class="card">
+        <div class="card-head"><h2>Word error rate vs. decoding steps</h2></div>
+        <table class="wer-table">
+          <thead><tr><th>Steps</th><th>test-clean</th><th>test-other</th></tr></thead>
+          <tbody>
+            <tr><td>8</td><td>31.3%</td><td>42.2%</td></tr>
+            <tr><td>16</td><td>26.1%</td><td>36.7%</td></tr>
+            <tr><td>32</td><td>23.5%</td><td>33.9%</td></tr>
+            <tr><td>64</td><td>21.9%</td><td>32.3%</td></tr>
+            <tr><td>128</td><td>20.8%</td><td class="na">not measured</td></tr>
+          </tbody>
+        </table>
+        <div id="wer-chart" class="chart"></div>
+        <p class="footnote">Evaluated on the 2,584 of 2,611 (test-clean) and 2,915 of 2,932 (test-other) utterances that fit the model's 128-token window. Greedy decoding, no language model.</p>
+      </div>
+      <div class="card about">
+        <div class="card-head"><h2>About</h2></div>
+        <p>A frozen <b>Whisper-base</b> encoder feeds a <b>15M-parameter masked-diffusion transformer decoder</b> trained from scratch on about 60 hours of LibriSpeech (a random 60% of train-clean-100). Text is tokenized with a 512-token BPE and decoded in a 128-token window.</p>
+        <p>The decoder starts with every slot masked and, over a fixed number of steps, commits the tokens it is most confident about, so words appear out of order rather than left to right.</p>
+        <p class="warn">The model was trained only on read English audiobook speech. Expect noticeably weaker results on noisy or conversational audio, and expect some spelling mistakes in the output.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- shared workspace template -->
+<template id="work-tpl">
+  <div class="card input-card">
+    <div class="slot-input"></div>
+    <div class="player-row">
+      <audio controls preload="metadata" class="player"></audio>
+    </div>
+    <div class="notice trunc hidden"></div>
+    <div class="controls">
+      <div class="steps">
+        <label>Decoding steps <output class="steps-val">32</output></label>
+        <input type="range" min="1" max="128" value="32" class="steps-range">
+        <small>More steps = better accuracy, slower.</small>
+      </div>
+      <button class="go" disabled>Transcribe</button>
+    </div>
+    <div class="error hidden"></div>
+  </div>
+
+  <div class="card decode hidden">
+    <div class="card-head">
+      <h2>Decoding</h2>
+      <span class="honest">Replay of the real decoding steps recorded by the model</span>
+    </div>
+    <div class="loading hidden">
+      <div class="skeleton"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p>Running Whisper encoder and <span class="ld-steps"></span> decoding steps… <span class="ld-time">0.0s</span></p>
+    </div>
+    <div class="replay hidden">
+      <div class="stepline">
+        <span class="stepno">Step <b>1</b> / 32</span>
+        <span class="committed"></span>
+      </div>
+      <div class="bar"><div></div></div>
+      <div class="tokens" aria-live="off"></div>
+      <div class="legend"><span class="sw new"></span>committed this step <span class="sw old"></span>earlier (brighter underline = committed sooner = more confident) <span class="sw mask"></span>still masked</div>
+      <div class="transport">
+        <button class="ico play" title="Play / pause" aria-label="Play or pause"></button>
+        <button class="ico replay-btn" title="Replay" aria-label="Replay">↺</button>
+        <input type="range" class="scrub" min="0" value="0">
+        <select class="speed" aria-label="Speed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card result hidden">
+    <div class="card-head"><h2>Transcript</h2><span class="meta"></span></div>
+    <div class="result-body"></div>
+  </div>
+</template>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
