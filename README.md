@@ -62,7 +62,7 @@ The model only saw read English audiobook speech, so expect it to do worse on no
 You need Python 3.10 or higher. On an Apple Silicon Mac, make sure it is a native arm64 Python, because the x86_64 builds are stuck on an old PyTorch that recent `transformers` will not accept.
 
 ```bash
-git clone https://github.com/<your-username>/diffusion-asr.git
+git clone https://github.com/sohamwalimbe15/diffusion-asr.git
 cd diffusion-asr
 
 python3 -m venv .venv
